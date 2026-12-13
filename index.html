@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Amostra - Custo do Sofá</title>
+  <meta name="description" content="Demonstração simples e didática para calcular custo, preço de venda, lucro e estoque de materiais de um sofá (dados 100% falsos)." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Amostra - Custo do Sofá" />
+  <meta property="og:description" content="Calculadora de custo, preço de venda, lucro e estoque simples com aviso vermelho quando falta material. Demonstração com dados 100% fictícios." />
+  <style>
+    :root {
+      --fundo: #f4f6f9;
+      --cartao: #ffffff;
+      --superficie: #f8fafc;
+      --borda: #dbe2ea;
+      --texto: #1e293b;
+      --texto-suave: #475569;
+      --azul: #1d4ed8;
+      --azul-claro: #eff6ff;
+      --azul-borda: #bfdbfe;
+      --verde: #15803d;
+      --verde-claro: #f0fdf4;
+      --verde-borda: #86efac;
+      --vermelho: #b91c1c;
+      --vermelho-forte: #dc2626;
+      --vermelho-claro: #fef2f2;
+      --vermelho-borda: #fca5a5;
+      --amarelo-claro: #fffbeb;
+      --amarelo-borda: #fcd34d;
+      --amarelo-texto: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px 12px 36px;
+      background: var(--fundo);
+      color: var(--texto);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+    .cabecalho {
+      background: var(--cartao);
+      border: 1px solid var(--borda);
+      border-radius: 16px;
+      padding: 18px 18px;
+      margin-bottom: 16px;
+    }
+    .topo-linha {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .cabecalho h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      color: #0f172a;
+    }
+    .marca {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--superficie);
+      border: 1px solid var(--borda);
+      color: var(--texto-suave);
+    }
+    .subtitulo {
+      margin: 0 0 12px;
+      color: var(--texto-suave);
+      font-size: 0.94rem;
+    }
+    .faixa-ficticia {
+      background: var(--amarelo-claro);
+      border: 1px solid var(--amarelo-borda);
+      color: var(--amarelo-texto);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 0.88rem;
+    }
+    .grade {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 880px) {
+      .grade { grid-template-columns: 1fr; }
+    }
+    .cartao {
+      background: var(--cartao);
+      border: 1px solid var(--borda);
+      border-radius: 16px;
+      padding: 18px 18px;
+    }
+    .cartao h2 {
+      margin: 0 0 4px;
+      font-size: 1.2rem;
+      color: #0f172a;
+    }
+    .dica {
+      margin: 0 0 14px;
+      color: var(--texto-suave);
+      font-size: 0.9rem;
+    }
+    .grade-campos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 480px) {
+      .grade-campos { grid-template-columns: 1fr; }
+    }
+    .campo-largo { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+    input[type="text"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 16px;
+      color: var(--texto);
+      background: #ffffff;
+    }
+    input[type="text"]:focus {
+      outline: 2px solid #93c5fd;
+      border-color: var(--azul);
+    }
+    .linha-lucro {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .linha-lucro input[type="text"] {
+      width: 120px;
+    }
+    .acoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    button {
+      cursor: pointer;
+      min-height: 44px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .btn-secundario {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+    .btn-secundario:hover { background: #e2e8f0; }
+    .btn-alerta {
+      background: var(--vermelho-claro);
+      color: var(--vermelho);
+      border-color: var(--vermelho-borda);
+    }
+    .btn-alerta:hover { background: #fee2e2; }
+    .resultados {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 560px) {
+      .resultados { grid-template-columns: 1fr; }
+    }
+    .caixa-resumo {
+      border: 1px solid var(--borda);
+      border-radius: 12px;
+      padding: 12px 13px;
+      background: var(--superficie);
+    }
+    .caixa-resumo.azul {
+      background: var(--azul-claro);
+      border-color: var(--azul-borda);
+    }
+    .caixa-resumo.verde {
+      background: var(--verde-claro);
+      border-color: var(--verde-borda);
+    }
+    .rotulo-resumo {
+      font-size: 0.8rem;
+      color: var(--texto-suave);
+      margin-bottom: 3px;
+    }
+    .valor-resumo {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+    .caixa-resumo.azul .valor-resumo { color: var(--azul); }
+    .caixa-resumo.verde .valor-resumo { color: var(--verde); }
+    .nota-pequena {
+      font-size: 0.8rem;
+      color: var(--texto-suave);
+      margin-top: 2px;
+    }
+    .explicacao {
+      background: var(--superficie);
+      border: 1px solid var(--borda);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: var(--texto-suave);
+      margin-bottom: 14px;
+    }
+    .explicacao strong { color: var(--texto); }
+    .composicao h3 {
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+      color: #334155;
+    }
+    .linha-barra { margin-bottom: 9px; }
+    .rotulo-barra {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 4px;
+      color: #334155;
+      font-variant-numeric: tabular-nums;
+    }
+    .trilha-barra {
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    .preenchimento-barra {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .oculto { display: none; }
+    .alerta-vermelho {
+      background: var(--vermelho-claro);
+      border: 1px solid var(--vermelho-borda);
+      border-left: 6px solid var(--vermelho-forte);
+      color: #991b1b;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+    .alerta-vermelho ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+    .titulo-alerta {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .aviso-verde {
+      background: var(--verde-claro);
+      border: 1px solid var(--verde-borda);
+      border-left: 6px solid #16a34a;
+      color: #166534;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+    .aviso-verde p, .alerta-vermelho p { margin: 4px 0 0; }
+    .titulo-verde {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+    .lista-materiais {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-material {
+      border: 1px solid var(--borda);
+      border-radius: 12px;
+      padding: 12px 13px;
+      background: #ffffff;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .card-material.falta {
+      background: #fff5f5;
+      border-color: var(--vermelho-borda);
+    }
+    @media (max-width: 560px) {
+      .card-material {
+        grid-template-columns: 1fr 1fr;
+      }
+      .card-material .col-status {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 6px;
+        border-top: 1px dashed #e2e8f0;
+      }
+    }
+    .nome-material {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .gasto-material {
+      font-size: 0.82rem;
+      color: var(--texto-suave);
+    }
+    .entrada-estoque {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .entrada-estoque input[type="text"] {
+      width: 92px;
+      min-height: 42px;
+      padding: 7px 10px;
+      text-align: right;
+    }
+    .unidade {
+      font-size: 0.84rem;
+      color: var(--texto-suave);
+      white-space: nowrap;
+    }
+    .col-status {
+      text-align: right;
+    }
+    .sofas-item {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .selo {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .selo-verde {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .selo-vermelho {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .meta-linha {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 12px 13px;
+      background: var(--superficie);
+      border: 1px solid var(--borda);
+      border-radius: 12px;
+    }
+    .meta-campo {
+      width: 175px;
+    }
+    .rodape {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--texto-suave);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="cabecalho">
+      <div class="topo-linha">
+        <h1>Amostra - Custo do Sofá</h1>
+        <span class="marca">Demonstração SuperGud</span>
+      </div>
+      <p class="subtitulo">
+        Página simples e didática para calcular o custo de um sofá e conferir o estoque de materiais.
+      </p>
+      <div class="faixa-ficticia">
+        <strong>Aviso importante:</strong> Todos os números desta página são
+        <strong>100% falsos (fictícios)</strong>. Não usa senha, não guarda dados de nenhuma
+        empresa real e não conecta em nenhum sistema.
+      </div>
+    </header>
+
+    <main class="grade">
+      <!-- SEÇÃO 1: CALCULADORA DE CUSTO -->
+      <section class="cartao">
+        <h2>1. Calculadora de Custo do Sofá</h2>
+        <p class="dica">
+          Digite os valores de cada item para 1 sofá. Os resultados mudam na hora.
+        </p>
+
+        <div id="erro-custo" class="alerta-vermelho oculto" role="alert"></div>
+
+        <div class="grade-campos">
+          <div>
+            <label for="custo-madeira">Madeira (R$)</label>
+            <input id="custo-madeira" type="text" inputmode="decimal" value="320,00" />
+          </div>
+          <div>
+            <label for="custo-espuma">Espuma (R$)</label>
+            <input id="custo-espuma" type="text" inputmode="decimal" value="260,00" />
+          </div>
+          <div>
+            <label for="custo-tecido">Tecido (R$)</label>
+            <input id="custo-tecido" type="text" inputmode="decimal" value="240,00" />
+          </div>
+          <div>
+            <label for="custo-mao">Mão de obra (R$)</label>
+            <input id="custo-mao" type="text" inputmode="decimal" value="280,00" />
+          </div>
+          <div class="campo-largo">
+            <label for="custo-lucro-perc">Percentual de lucro desejado sobre o custo (%)</label>
+            <div class="linha-lucro">
+              <input id="custo-lucro-perc" type="text" inputmode="decimal" value="40" />
+              <button id="btn-restaurar-custo" type="button" class="btn-secundario">
+                Voltar valores de exemplo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="resultados">
+          <div class="caixa-resumo">
+            <div class="rotulo-resumo">Custo total</div>
+            <div id="res-custo-total" class="valor-resumo">R$ 1.100,00</div>
+            <div class="nota-pequena">Soma dos 4 itens</div>
+          </div>
+          <div class="caixa-resumo azul">
+            <div class="rotulo-resumo">Preço de venda</div>
+            <div id="res-preco-venda" class="valor-resumo">R$ 1.540,00</div>
+            <div id="res-nota-venda" class="nota-pequena">Custo + 40%</div>
+          </div>
+          <div class="caixa-resumo verde">
+            <div class="rotulo-resumo">Lucro por sofá</div>
+            <div id="res-lucro" class="valor-resumo">R$ 440,00</div>
+            <div id="res-margem" class="nota-pequena">28,6% do preço de venda</div>
+          </div>
+        </div>
+
+        <div id="explicacao-custo" class="explicacao"></div>
+
+        <div class="composicao">
+          <h3>Peso de cada item no custo</h3>
+          <div id="barras-composicao"></div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO 2: ESTOQUE SIMPLES -->
+      <section class="cartao">
+        <h2>2. Estoque Simples</h2>
+        <p class="dica">
+          Veja quanto tem de cada material (fictício) e quantos sofás completos dá para fazer.
+        </p>
+
+        <div id="erro-estoque" class="alerta-vermelho oculto" role="alert"></div>
+        <div id="status-estoque" role="status"></div>
+
+        <div class="lista-materiais">
+          <div id="card-madeira" class="card-material">
+            <div>
+              <div class="nome-material">Madeira</div>
+              <div class="gasto-material">Gasta 12 metros por sofá</div>
+            </div>
+            <div class="entrada-estoque">
+              <input id="est-madeira" type="text" inputmode="decimal" value="60" aria-label="Estoque de Madeira" />
+              <span class="unidade">metros</span>
+            </div>
+            <div class="col-status">
+              <div id="sofas-madeira" class="sofas-item">5 sofás</div>
+              <div id="selo-madeira"></div>
+            </div>
+          </div>
+
+          <div id="card-espuma" class="card-material">
+            <div>
+              <div class="nome-material">Espuma</div>
+              <div class="gasto-material">Gasta 4 blocos por sofá</div>
+            </div>
+            <div class="entrada-estoque">
+              <input id="est-espuma" type="text" inputmode="decimal" value="16" aria-label="Estoque de Espuma" />
+              <span class="unidade">blocos</span>
+            </div>
+            <div class="col-status">
+              <div id="sofas-espuma" class="sofas-item">4 sofás</div>
+              <div id="selo-espuma"></div>
+            </div>
+          </div>
+
+          <div id="card-tecido" class="card-material">
+            <div>
+              <div class="nome-material">Tecido</div>
+              <div class="gasto-material">Gasta 10 metros por sofá</div>
+            </div>
+            <div class="entrada-estoque">
+              <input id="est-tecido" type="text" inputmode="decimal" value="25" aria-label="Estoque de Tecido" />
+              <span class="unidade">metros</span>
+            </div>
+            <div class="col-status">
+              <div id="sofas-tecido" class="sofas-item">2 sofás</div>
+              <div id="selo-tecido"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="meta-linha">
+          <div class="meta-campo">
+            <label for="meta-sofas">Quantos sofás quer fazer?</label>
+            <input id="meta-sofas" type="text" inputmode="numeric" value="1" />
+          </div>
+          <div class="nota-pequena" style="flex: 1; min-width: 170px;">
+            Se o estoque não der para essa quantidade (ou não der nem para 1 sofá), o <strong>aviso vermelho</strong> acende na hora.
+          </div>
+        </div>
+
+        <div class="acoes">
+          <button id="btn-simular-falta" type="button" class="btn-alerta">
+            Simular falta de material
+          </button>
+          <button id="btn-restaurar-estoque" type="button" class="btn-secundario">
+            Voltar estoque de exemplo
+          </button>
+        </div>
+
+        <div class="explicacao" style="margin-bottom: 0;">
+          <strong>Como o estoque calcula:</strong><br />
+          Cada material é dividido pelo gasto de 1 sofá (exemplo: 25 metros de tecido ÷ 10 metros = 2 sofás).
+          A produção total sempre segue o <strong>menor número</strong> entre todos os materiais, pois não dá para montar um sofá sem madeira, espuma ou tecido.
+        </div>
+      </section>
+    </main>
+
+    <footer class="rodape">
+      SuperGud • Amostra demonstrativa com dados 100% falsos • Sem senha, sem instalação e sem conexão com sistemas reais.
+    </footer>
+  </div>
+
+  <script>
+    const MATERIAIS = [
+      { chave: "madeira", nome: "Madeira", unidade: "metros", consumo: 12, inputId: "est-madeira" },
+      { chave: "espuma", nome: "Espuma", unidade: "blocos", consumo: 4, inputId: "est-espuma" },
+      { chave: "tecido", nome: "Tecido", unidade: "metros", consumo: 10, inputId: "est-tecido" }
+    ];
+
+    function converterNumeroBR(texto) {
+      let limpo = String(texto || "").trim().replace(/[Rr]\$/g, "").replace(/%/g, "").replace(/\s+/g, "");
+      if (!limpo) return { ok: false, motivo: "vazio" };
+      if (limpo.startsWith("-")) return { ok: false, motivo: "negativo" };
+      if (limpo.startsWith("+")) limpo = limpo.slice(1);
+
+      let normalizado = limpo;
+      if (limpo.includes(",") && limpo.includes(".")) {
+        if (limpo.lastIndexOf(",") > limpo.lastIndexOf(".")) {
+          const partes = limpo.split(/,(?=[^,]*$)/);
+          if (!/^[0-9]{1,3}(?:\.[0-9]{3})+$/.test(partes[0]) || !/^[0-9]+$/.test(partes[1])) {
+            return { ok: false, motivo: "invalido" };
+          }
+          normalizado = partes[0].replace(/\./g, "") + "." + partes[1];
+        } else {
+          const partes = limpo.split(/\.(?=[^.]*$)/);
+          if (!/^[0-9]{1,3}(?:,[0-9]{3})+$/.test(partes[0]) || !/^[0-9]+$/.test(partes[1])) {
+            return { ok: false, motivo: "invalido" };
+          }
+          normalizado = partes[0].replace(/,/g, "") + "." + partes[1];
+        }
+      } else if (limpo.includes(",")) {
+        const qtd = (limpo.match(/,/g) || []).length;
+        if (qtd === 1) normalizado = limpo.replace(",", ".");
+        else if (/^[0-9]{1,3}(?:,[0-9]{3})+$/.test(limpo)) normalizado = limpo.replace(/,/g, "");
+        else return { ok: false, motivo: "invalido" };
+      } else if (limpo.includes(".")) {
+        const qtd = (limpo.match(/\./g) || []).length;
+        if (qtd === 1) normalizado = limpo;
+        else if (/^[0-9]{1,3}(?:\.[0-9]{3})+$/.test(limpo)) normalizado = limpo.replace(/\./g, "");
+        else return { ok: false, motivo: "invalido" };
+      }
+
+      if (!/^[0-9]+(?:\.[0-9]{1,4})?$/.test(normalizado)) {
+        return { ok: false, motivo: "invalido" };
+      }
+      const num = Number(normalizado);
+      if (!Number.isFinite(num) || num < 0 || num > 999999999) {
+        return { ok: false, motivo: "invalido" };
+      }
+      return { ok: true, valor: num };
+    }
+
+    function formatarReais(valor) {
+      return "R$ " + valor.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatarNumero(valor) {
+      if (Number.isInteger(valor)) return valor.toLocaleString("pt-BR");
+      return valor.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+    }
+
+    function pluralSofa(n) {
+      return n === 1 ? "sofá" : "sofás";
+    }
+
+    function escapar(texto) {
+      return String(texto)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function atualizarCalculadora() {
+      const campos = [
+        { id: "custo-madeira", nome: "Madeira", cor: "#b45309" },
+        { id: "custo-espuma", nome: "Espuma", cor: "#0369a1" },
+        { id: "custo-tecido", nome: "Tecido", cor: "#7c3aed" },
+        { id: "custo-mao", nome: "Mão de obra", cor: "#0f766e" }
+      ];
+      const erros = [];
+      const valores = {};
+
+      for (const c of campos) {
+        const res = converterNumeroBR(document.getElementById(c.id).value);
+        if (!res.ok) {
+          erros.push(res.motivo === "negativo" ? c.nome + " não pode ser negativo." : "Digite um número válido em " + c.nome + ".");
+          valores[c.id] = 0;
+        } else {
+          valores[c.id] = Math.round(res.valor * 100) / 100;
+        }
+      }
+
+      const resPerc = converterNumeroBR(document.getElementById("custo-lucro-perc").value);
+      let perc = 0;
+      if (!resPerc.ok) {
+        erros.push("Digite um número válido no percentual de lucro.");
+      } else {
+        perc = resPerc.valor;
+      }
+
+      const caixaErro = document.getElementById("erro-custo");
+      if (erros.length > 0) {
+        caixaErro.textContent = erros.join(" ");
+        caixaErro.classList.remove("oculto");
+      } else {
+        caixaErro.classList.add("oculto");
+      }
+
+      const madeira = valores["custo-madeira"];
+      const espuma = valores["custo-espuma"];
+      const tecido = valores["custo-tecido"];
+      const mao = valores["custo-mao"];
+
+      const custoCentavos = Math.round((madeira + espuma + tecido + mao) * 100);
+      const lucroCentavos = Math.round(custoCentavos * (perc / 100));
+      const vendaCentavos = custoCentavos + lucroCentavos;
+
+      const custoTotal = custoCentavos / 100;
+      const lucro = lucroCentavos / 100;
+      const precoVenda = vendaCentavos / 100;
+      const margemVenda = precoVenda > 0 ? Math.round((lucro / precoVenda) * 1000) / 10 : 0;
+
+      document.getElementById("res-custo-total").textContent = formatarReais(custoTotal);
+      document.getElementById("res-preco-venda").textContent = formatarReais(precoVenda);
+      document.getElementById("res-nota-venda").textContent = "Custo + " + formatarNumero(perc) + "%";
+      document.getElementById("res-lucro").textContent = formatarReais(lucro);
+      document.getElementById("res-margem").textContent = formatarNumero(margemVenda) + "% do preço de venda";
+
+      document.getElementById("explicacao-custo").innerHTML =
+        "<strong>Como essa conta foi feita:</strong><br />" +
+        "• <strong>Custo total:</strong> " + formatarReais(madeira) + " + " + formatarReais(espuma) + " + " + formatarReais(tecido) + " + " + formatarReais(mao) + " = <strong>" + formatarReais(custoTotal) + "</strong>.<br />" +
+        "• <strong>Lucro:</strong> " + formatarNumero(perc) + "% de " + formatarReais(custoTotal) + " = <strong>" + formatarReais(lucro) + "</strong>.<br />" +
+        "• <strong>Preço de venda:</strong> " + formatarReais(custoTotal) + " + " + formatarReais(lucro) + " = <strong>" + formatarReais(precoVenda) + "</strong>.";
+
+      document.getElementById("barras-composicao").innerHTML = campos.map(function (c) {
+        const v = valores[c.id];
+        const p = custoTotal > 0 ? Math.round((v / custoTotal) * 1000) / 10 : 0;
+        return (
+          '<div class="linha-barra">' +
+          '<div class="rotulo-barra"><span>' + escapar(c.nome) + '</span><span>' + formatarReais(v) + ' (' + formatarNumero(p) + '%)</span></div>' +
+          '<div class="trilha-barra"><div class="preenchimento-barra" style="width:' + Math.min(p, 100) + '%; background:' + c.cor + ';"></div></div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function atualizarEstoque() {
+      const erros = [];
+      const metaTexto = document.getElementById("meta-sofas").value.trim();
+      let meta = 1;
+      if (!/^[0-9]+$/.test(metaTexto) || Number(metaTexto) < 1 || Number(metaTexto) > 10000) {
+        erros.push("Informe uma quantidade inteira de sofás entre 1 e 10.000.");
+      } else {
+        meta = Number(metaTexto);
+      }
+
+      const avaliacoes = [];
+      for (const m of MATERIAIS) {
+        const res = converterNumeroBR(document.getElementById(m.inputId).value);
+        let disponivel = 0;
+        if (!res.ok) {
+          erros.push(res.motivo === "negativo" ? "Estoque de " + m.nome + " não pode ser negativo." : "Digite um número válido no estoque de " + m.nome + ".");
+        } else {
+          disponivel = res.valor;
+        }
+        const sofas = Math.floor((disponivel + 1e-9) / m.consumo);
+        const necessario = m.consumo * meta;
+        const falta = Math.max(0, Math.round((necessario - disponivel) * 10000) / 10000);
+        const faltando = sofas < 1 || falta > 0;
+        avaliacoes.push({ chave: m.chave, nome: m.nome, unidade: m.unidade, disponivel: disponivel, sofas: sofas, necessario: necessario, falta: falta, faltando: faltando });
+      }
+
+      const caixaErro = document.getElementById("erro-estoque");
+      if (erros.length > 0) {
+        caixaErro.textContent = erros.join(" ");
+        caixaErro.classList.remove("oculto");
+      } else {
+        caixaErro.classList.add("oculto");
+      }
+
+      const sofasTotal = Math.min.apply(null, avaliacoes.map(function (a) { return a.sofas; }));
+      const emFalta = avaliacoes.filter(function (a) { return a.faltando; });
+      const limitantes = avaliacoes.filter(function (a) { return a.sofas === sofasTotal; }).map(function (a) { return a.nome; });
+
+      for (const a of avaliacoes) {
+        const card = document.getElementById("card-" + a.chave);
+        const celSofas = document.getElementById("sofas-" + a.chave);
+        const celSelo = document.getElementById("selo-" + a.chave);
+
+        celSofas.textContent = "Dá para " + a.sofas + " " + pluralSofa(a.sofas);
+        if (a.faltando) {
+          card.className = "card-material falta";
+          celSelo.innerHTML = '<span class="selo selo-vermelho">Falta ' + escapar(formatarNumero(a.falta)) + ' ' + escapar(a.unidade) + '</span>';
+        } else {
+          card.className = "card-material";
+          celSelo.innerHTML = '<span class="selo selo-verde">Estoque OK</span>';
+        }
+      }
+
+      const statusEl = document.getElementById("status-estoque");
+      if (emFalta.length > 0) {
+        const titulo = sofasTotal === 0
+          ? "AVISO: FALTA MATERIAL NO ESTOQUE!"
+          : "AVISO: FALTA MATERIAL PARA FABRICAR " + meta + " " + pluralSofa(meta).toUpperCase() + "!";
+        const subtitulo = sofasTotal === 0
+          ? "Com o estoque atual, não dá para fabricar nenhum sofá completo."
+          : "Hoje o estoque só permite fazer " + sofasTotal + " " + pluralSofa(sofasTotal) + ".";
+        const lista = emFalta.map(function (a) {
+          return "<li><strong>" + escapar(a.nome) + ":</strong> faltam <strong>" + escapar(formatarNumero(a.falta)) + " " + escapar(a.unidade) + "</strong> (tem " + escapar(formatarNumero(a.disponivel)) + " e precisa de " + escapar(formatarNumero(a.necessario)) + ")</li>";
+        }).join("");
+
+        statusEl.className = "alerta-vermelho";
+        statusEl.innerHTML =
+          '<div class="titulo-alerta">⚠️ ' + escapar(titulo) + '</div>' +
+          '<p>' + escapar(subtitulo) + '</p>' +
+          '<ul>' + lista + '</ul>';
+      } else {
+        statusEl.className = "aviso-verde";
+        statusEl.innerHTML =
+          '<div class="titulo-verde">✅ Dá para fazer ' + sofasTotal + ' ' + pluralSofa(sofasTotal) + ' completos</div>' +
+          '<p>Estoque suficiente para a meta de ' + meta + ' ' + pluralSofa(meta) + '. O material que acaba primeiro é: <strong>' + escapar(limitantes.join(" e ")) + '</strong>.</p>';
+      }
+    }
+
+    ["custo-madeira", "custo-espuma", "custo-tecido", "custo-mao", "custo-lucro-perc"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", atualizarCalculadora);
+    });
+
+    ["est-madeira", "est-espuma", "est-tecido", "meta-sofas"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", atualizarEstoque);
+    });
+
+    document.getElementById("btn-restaurar-custo").addEventListener("click", function () {
+      document.getElementById("custo-madeira").value = "320,00";
+      document.getElementById("custo-espuma").value = "260,00";
+      document.getElementById("custo-tecido").value = "240,00";
+      document.getElementById("custo-mao").value = "280,00";
+      document.getElementById("custo-lucro-perc").value = "40";
+      atualizarCalculadora();
+    });
+
+    document.getElementById("btn-simular-falta").addEventListener("click", function () {
+      document.getElementById("est-madeira").value = "60";
+      document.getElementById("est-espuma").value = "2";
+      document.getElementById("est-tecido").value = "6";
+      document.getElementById("meta-sofas").value = "1";
+      atualizarEstoque();
+    });
+
+    document.getElementById("btn-restaurar-estoque").addEventListener("click", function () {
+      document.getElementById("est-madeira").value = "60";
+      document.getElementById("est-espuma").value = "16";
+      document.getElementById("est-tecido").value = "25";
+      document.getElementById("meta-sofas").value = "1";
+      atualizarEstoque();
+    });
+
+    atualizarCalculadora();
+    atualizarEstoque();
+  </script>
+</body>
+</html>
